@@ -76,16 +76,17 @@ impl<'a> Radio<'a> {
         }
     }
 
-    pub async fn receive<'b>(&'b mut self, buf: &'b mut [u8; 128]) -> Option<Packet<'b>> {
-        if let Ok(packet) = self.0.receive(buf).await {
-            let data = str::from_utf8(&buf[..packet.len]).unwrap();
-            Some(Packet {
-                data,
+    pub async fn receive<'b>(&'b mut self, buf: &'b mut [u8]) -> Option<Packet<'b>> {
+        match self.0.receive(buf).await {
+            Ok(packet) => Some(Packet {
+                data: &buf[..packet.len],
                 rssi_dbm: packet.rssi_dbm,
                 lqi: packet.lqi,
-            })
-        } else {
-            None
+            }),
+            Err(e) => {
+                error!("Radio -> Failed to receive packet: {:#?}", e);
+                None
+            }
         }
     }
 }

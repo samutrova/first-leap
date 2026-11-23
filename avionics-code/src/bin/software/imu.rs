@@ -1,10 +1,9 @@
 use embassy_time::Timer;
 use esp_hal::gpio::AnyPin;
 use esp_hal::i2c::master::AnyI2c;
-use heapless::{String, format};
-use log::error;
 use shared::DELAY;
 use shared::round::MyRound;
+use shared::telemetry::inertial_data::InertialData;
 
 use crate::firmware::imu::{IMUData, Imu};
 
@@ -35,43 +34,6 @@ pub async fn imu(mut sda: AnyPin<'static>, mut scl: AnyPin<'static>, mut i2c_bus
         }
 
         Timer::after_millis(DELAY).await;
-    }
-}
-
-pub struct InertialData {
-    pub acceleration_x_ms2: f32,
-    pub acceleration_y_ms2: f32,
-    pub acceleration_z_ms2: f32,
-
-    pub tilt_x_deg: f32,
-    pub tilt_y_deg: f32,
-    pub tilt_z_deg: f32,
-
-    pub g_force_x: f32,
-    pub g_force_y: f32,
-    pub g_force_z: f32,
-}
-
-impl InertialData {
-    pub fn as_string(&mut self) -> String<80> {
-        match format!(
-            "{},{},{},{},{},{},{},{},{}",
-            self.acceleration_x_ms2,
-            self.acceleration_y_ms2,
-            self.acceleration_z_ms2,
-            self.tilt_x_deg,
-            self.tilt_y_deg,
-            self.tilt_z_deg,
-            self.g_force_x,
-            self.g_force_y,
-            self.g_force_z,
-        ) {
-            Ok(string) => string,
-            Err(e) => {
-                error!("IMU -> Failed to format string: {}", e);
-                String::new()
-            }
-        }
     }
 }
 

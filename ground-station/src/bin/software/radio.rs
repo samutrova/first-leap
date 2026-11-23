@@ -9,15 +9,12 @@ use shared::radio::RadioInitArguments;
 pub async fn radio(mut arguments: RadioInitArguments<'static>) {
     let mut radio = Radio::init(arguments.reborrow()).await;
 
-    let mut buf = [0_u8; 128];
+    let mut buf = [0_u8; 256];
 
     loop {
         if let Some(ref mut radio) = radio {
             if let Some(packet) = radio.receive(&mut buf).await {
-                info!(
-                    "Data: {} , rssi: {} dBm , lqi: {}",
-                    packet.data, packet.rssi_dbm, packet.lqi
-                );
+                info!("Data: {:#?} , lqi: {}", packet.from_bytes(), packet.lqi);
             }
         } else {
             error!("Radio -> Failed to initialize");

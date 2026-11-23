@@ -1,10 +1,8 @@
 use embassy_time::Timer;
 use esp_hal::gpio::AnyPin;
 use esp_hal::i2c::master::AnyI2c;
-use heapless::{String, format};
-use log::error;
 use shared::DELAY;
-use shared::round::MyRound;
+use shared::telemetry::barometric_data::BarometricData;
 
 use crate::BAROMETER_CHANNEL;
 use crate::firmware::barometer::Barometer;
@@ -47,36 +45,6 @@ pub async fn barometer(
         }
 
         Timer::after_millis(DELAY).await;
-    }
-}
-
-pub struct BarometricData {
-    pub altitude_m: f32,
-    pub pressure_hpa: f32,
-    pub qfe_hpa: f32,
-    pub temperature_c: f32,
-}
-
-impl BarometricData {
-    pub fn round(&mut self) {
-        self.altitude_m = MyRound::roundf(self.altitude_m, 2);
-        self.pressure_hpa = MyRound::roundf(self.pressure_hpa, 2);
-        self.qfe_hpa = MyRound::roundf(self.qfe_hpa, 2);
-        self.temperature_c = MyRound::roundf(self.temperature_c, 1);
-    }
-
-    pub fn as_string(&mut self) -> String<80> {
-        self.round();
-        match format!(
-            "{},{},{},{}",
-            self.altitude_m, self.pressure_hpa, self.qfe_hpa, self.temperature_c
-        ) {
-            Ok(string) => string,
-            Err(e) => {
-                error!("Barometer -> Failed to format string: {}", e);
-                String::new()
-            }
-        }
     }
 }
 

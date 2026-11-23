@@ -18,12 +18,11 @@ use esp_hal::gpio::OutputConfig;
 use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use shared::radio::RadioInitArguments;
+use shared::telemetry::barometric_data::BarometricData;
+use shared::telemetry::inertial_data::InertialData;
 use software::barometer;
 use software::imu;
 use software::radio;
-
-use crate::software::barometer::BarometricData;
-use crate::software::imu::InertialData;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
