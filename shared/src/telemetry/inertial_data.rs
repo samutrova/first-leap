@@ -6,9 +6,9 @@ pub struct InertialData {
     pub acceleration_y_ms2: f32,
     pub acceleration_z_ms2: f32,
 
-    pub tilt_x_deg: f32,
-    pub tilt_y_deg: f32,
-    pub tilt_z_deg: f32,
+    pub angular_velocity_x_deg_per_s: f32,
+    pub angular_velocity_y_deg_per_s: f32,
+    pub angular_velocity_z_deg_per_s: f32,
 
     pub g_force_x: f32,
     pub g_force_y: f32,

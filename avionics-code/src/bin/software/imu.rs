@@ -44,9 +44,9 @@ impl IMUData {
             acceleration_y_ms2: Self::to_acceleration_ms2(self.accelerometer_y),
             acceleration_z_ms2: Self::to_acceleration_ms2(self.accelerometer_z),
 
-            tilt_x_deg: MyRound::roundf(self.gyroscope_x, 3),
-            tilt_y_deg: MyRound::roundf(self.gyroscope_y, 3),
-            tilt_z_deg: MyRound::roundf(self.gyroscope_z, 3),
+            angular_velocity_x_deg_per_s: MyRound::roundf(self.gyroscope_x, 1),
+            angular_velocity_y_deg_per_s: MyRound::roundf(self.gyroscope_y, 1),
+            angular_velocity_z_deg_per_s: MyRound::roundf(self.gyroscope_z, 1),
 
             g_force_x: MyRound::roundf(self.accelerometer_x, 1),
             g_force_y: MyRound::roundf(self.accelerometer_y, 1),
@@ -56,6 +56,6 @@ impl IMUData {
 
     fn to_acceleration_ms2(value: f32) -> f32 {
         const GRAVITY: f32 = 9.80665;
-        MyRound::roundf(value * GRAVITY, 3)
+        MyRound::roundf(value * GRAVITY, 1)
     }
 }

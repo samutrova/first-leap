@@ -4,4 +4,4 @@ pub mod radio;
 pub mod round;
 pub mod telemetry;
 
-pub const DELAY: u64 = 100;
+pub const DELAY: u64 = 50;
