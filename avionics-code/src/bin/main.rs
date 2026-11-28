@@ -108,6 +108,6 @@ async fn main(spawner: Spawner) -> ! {
                 led.toggle();
             }
         }
-        Timer::after_millis(500).await;
+        Timer::after_millis(250).await;
     }
 }

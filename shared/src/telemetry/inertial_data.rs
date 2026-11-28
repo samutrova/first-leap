@@ -1,4 +1,4 @@
-use log::error;
+use crate::round::MyRound;
 
 #[derive(Debug, Clone, Copy)]
 pub struct InertialData {
@@ -14,22 +14,19 @@ pub struct InertialData {
     pub g_force_y: f32,
     pub g_force_z: f32,
 }
-unsafe impl bytemuck::NoUninit for InertialData {}
-unsafe impl bytemuck::Zeroable for InertialData {}
-unsafe impl bytemuck::AnyBitPattern for InertialData {}
 
 impl InertialData {
-    pub fn as_bytes(&self) -> &[u8] {
-        bytemuck::bytes_of(self)
-    }
+    pub fn round(&mut self) {
+        self.acceleration_x_ms2 = MyRound::roundf(self.acceleration_x_ms2, 1);
+        self.acceleration_y_ms2 = MyRound::roundf(self.acceleration_y_ms2, 1);
+        self.acceleration_z_ms2 = MyRound::roundf(self.acceleration_z_ms2, 1);
 
-    pub fn from_bytes(self_as_bytes: &[u8]) -> Option<InertialData> {
-        match bytemuck::try_from_bytes(self_as_bytes) {
-            Ok(r#struct) => Some(*r#struct),
-            Err(e) => {
-                error!("Radio -> Failed to get inertial data from bytes: {}", e);
-                None
-            }
-        }
+        self.angular_velocity_x_deg_per_s = MyRound::roundf(self.angular_velocity_x_deg_per_s, 1);
+        self.angular_velocity_y_deg_per_s = MyRound::roundf(self.angular_velocity_y_deg_per_s, 1);
+        self.angular_velocity_z_deg_per_s = MyRound::roundf(self.angular_velocity_z_deg_per_s, 1);
+
+        self.g_force_x = MyRound::roundf(self.g_force_x, 1);
+        self.g_force_y = MyRound::roundf(self.g_force_y, 1);
+        self.g_force_z = MyRound::roundf(self.g_force_z, 1);
     }
 }

@@ -1,9 +1,7 @@
 use cc1101_embassy::{Modulation, TxPower};
 use esp_hal::{dma::AnySpiDmaChannel, gpio::AnyPin, spi::master::AnySpi};
 
-use crate::telemetry::{
-    barometric_data::BarometricData, inertial_data::InertialData, telemetry_data::Telemetry,
-};
+use crate::telemetry::telemetry_data::Telemetry;
 
 pub const FREQUENCY_HZ: u32 = 433_920_000;
 pub const BAUD_RATE: u32 = 38_400;
@@ -48,21 +46,7 @@ unsafe impl bytemuck::Zeroable for Packet<'_> {}
 unsafe impl bytemuck::AnyBitPattern for Packet<'static> {}
 
 impl<'a> Packet<'a> {
-    pub fn from_bytes(&self) -> Telemetry {
-        if let Some(inertial_data) = InertialData::from_bytes(self.data) {
-            return Telemetry {
-                inertial_data: Some(inertial_data),
-                barometric_data: None,
-            };
-        }
-
-        if let Some(barometric_data) = BarometricData::from_bytes(self.data) {
-            return Telemetry {
-                inertial_data: None,
-                barometric_data: Some(barometric_data),
-            };
-        }
-
-        Telemetry::default()
+    pub fn from_bytes(&self) -> Option<Telemetry> {
+        Telemetry::from_bytes(self.data)
     }
 }
