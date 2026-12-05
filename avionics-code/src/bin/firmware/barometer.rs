@@ -1,4 +1,4 @@
-use embassy_bmp280::{Bmp280, Bmp280Address, Bmp280Config};
+use Hazard3_bmp280::{Bmp280, Bmp280Address, Bmp280Config};
 use embassy_time::Timer;
 use esp_hal::{
     gpio::AnyPin,
@@ -29,7 +29,7 @@ impl<'a> Barometer<'a> {
 
         let barometer = Bmp280::new(i2c, Bmp280Address::Secondary, Bmp280Config::default()).await;
 
-        // Stabilize sensor values
+        // Stabilise sensor values
         Timer::after_millis(1000).await;
 
         match barometer {

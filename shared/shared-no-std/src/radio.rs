@@ -1,8 +1,6 @@
 use cc1101_embassy::{Modulation, TxPower};
 use esp_hal::{dma::AnySpiDmaChannel, gpio::AnyPin, spi::master::AnySpi};
 
-use crate::telemetry::telemetry_data::Telemetry;
-
 pub const FREQUENCY_HZ: u32 = 433_920_000;
 pub const BAUD_RATE: u32 = 38_400;
 pub const MODULATION: Modulation = Modulation::Gfsk;
@@ -33,20 +31,5 @@ impl<'a> RadioInitArguments<'a> {
             gdo2: self.gdo2.reborrow(),
             dma_channel: self.dma_channel.reborrow(),
         }
-    }
-}
-
-#[derive(Clone, Copy)]
-pub struct Packet<'a> {
-    pub data: &'a [u8],
-    pub rssi_dbm: i16,
-    pub lqi: u8,
-}
-unsafe impl bytemuck::Zeroable for Packet<'_> {}
-unsafe impl bytemuck::AnyBitPattern for Packet<'static> {}
-
-impl<'a> Packet<'a> {
-    pub fn from_bytes(&self) -> Option<Telemetry> {
-        Telemetry::from_bytes(self.data)
     }
 }

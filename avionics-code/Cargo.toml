@@ -36,12 +36,13 @@ static_cell = "2.1.1"
 
 bmi160 = "1.1.0"
 cc1101-embassy = "0.1.0"
-embassy-bmp280 = { version = "0.2.1", features = ["float"] }
 embedded-hal-bus = { version = "0.3.0", features = ["async"] }
 embassy-sync = "0.8.0"
-heapless = "0.9.3"
+heapless = "0.9.4"
 embassy-embedded-hal = "0.6.0"
-shared = { path = "../shared" }
+shared-no-std = { path = "../shared/shared-no-std" }
+shared-std = { path = "../shared/shared-std" }
+Hazard3-bmp280 = { version = "0.4.0", features = ["float"] }
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]

@@ -1,9 +1,9 @@
 use crate::BAROMETER_CHANNEL;
 use crate::firmware::radio::Radio;
 use embassy_time::Timer;
-use shared::DELAY;
-use shared::radio::RadioInitArguments;
-use shared::telemetry::telemetry_data::Telemetry;
+use shared_no_std::radio::RadioInitArguments;
+use shared_std::DELAY;
+use shared_std::telemetry::telemetry_data::Telemetry;
 
 use crate::IMU_CHANNEL;
 

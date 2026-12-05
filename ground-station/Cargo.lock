@@ -922,7 +922,8 @@ dependencies = [
  "esp-rtos",
  "heapless 0.9.4",
  "log",
- "shared",
+ "shared-no-std",
+ "shared-std",
  "static_cell",
 ]
 
@@ -1408,10 +1409,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "shared"
+name = "shared-no-std"
 version = "0.1.0"
 dependencies = [
- "bytemuck",
  "cc1101-embassy",
  "critical-section",
  "embassy-executor",
@@ -1422,9 +1422,17 @@ dependencies = [
  "esp-hal",
  "esp-println",
  "esp-rtos",
- "libm",
  "log",
  "static_cell",
+]
+
+[[package]]
+name = "shared-std"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "libm",
+ "log",
 ]
 
 [[package]]

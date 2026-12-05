@@ -1,8 +1,8 @@
 use embassy_time::Timer;
 use esp_hal::gpio::AnyPin;
 use esp_hal::i2c::master::AnyI2c;
-use shared::DELAY;
-use shared::telemetry::barometric_data::BarometricData;
+use shared_std::DELAY;
+use shared_std::telemetry::barometric_data::BarometricData;
 
 use crate::BAROMETER_CHANNEL;
 use crate::firmware::barometer::Barometer;

@@ -8,10 +8,10 @@ use esp_hal::{
     time::Rate,
 };
 use log::error;
-use shared::radio::{
-    APPEND_STATUS, BAUD_RATE, CHANNEL, FREQUENCY_HZ, MODULATION, Packet, RadioInitArguments,
-    TX_POWER,
+use shared_no_std::radio::{
+    APPEND_STATUS, BAUD_RATE, CHANNEL, FREQUENCY_HZ, MODULATION, RadioInitArguments, TX_POWER,
 };
+use shared_std::radio::Packet;
 
 pub struct Radio<'a>(
     Cc1101<

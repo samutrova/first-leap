@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "Hazard3-bmp280"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dfeea301cac6e30471c8b0886849765990886f7e2aac3b6506f07f9beb2149f6"
+dependencies = [
+ "embedded-hal-async",
+ "hazard3-sync",
+ "hazard3-time",
+ "hazard3-time-driver",
+]
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -27,10 +39,10 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "avionics-code"
 version = "0.1.0"
 dependencies = [
+ "Hazard3-bmp280",
  "bmi160",
  "cc1101-embassy",
  "critical-section",
- "embassy-bmp280",
  "embassy-embedded-hal",
  "embassy-executor",
  "embassy-sync 0.8.0",
@@ -44,7 +56,8 @@ dependencies = [
  "esp-rtos",
  "heapless 0.9.4",
  "log",
- "shared",
+ "shared-no-std",
+ "shared-std",
  "static_cell",
 ]
 
@@ -339,17 +352,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
 dependencies = [
  "litrs",
-]
-
-[[package]]
-name = "embassy-bmp280"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2e963aec6b09a5fdf52ee2d3eb7e457fc2c6b7a8052f4e9c97e568b85f82fbc"
-dependencies = [
- "embassy-sync 0.8.0",
- "embassy-time",
- "embedded-hal-async",
 ]
 
 [[package]]
@@ -1001,6 +1003,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
+name = "hazard3-sync"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4550f34115cca1ccafcbb0b8a942cd2f1c695a04784605e6b7572dc3a10ba819"
+dependencies = [
+ "critical-section",
+ "embedded-io-async 0.7.0",
+ "futures-core",
+ "futures-sink",
+ "heapless 0.9.4",
+]
+
+[[package]]
+name = "hazard3-time"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "726e354884105ab441ce2b4fac55592ac9004ae0f1b45b57d941d10ade6ffed0"
+dependencies = [
+ "critical-section",
+ "document-features",
+ "embedded-hal 0.2.7",
+ "embedded-hal 1.0.0",
+ "embedded-hal-async",
+ "futures-core",
+ "hazard3-time-driver",
+]
+
+[[package]]
+name = "hazard3-time-driver"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "97c6a061b0f823a1c8d9aada98b05c9a9ff54d9d0cba884261be882819e9eafb"
+dependencies = [
+ "document-features",
+]
+
+[[package]]
 name = "heapless"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1469,10 +1508,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "shared"
+name = "shared-no-std"
 version = "0.1.0"
 dependencies = [
- "bytemuck",
  "cc1101-embassy",
  "critical-section",
  "embassy-executor",
@@ -1483,9 +1521,17 @@ dependencies = [
  "esp-hal",
  "esp-println",
  "esp-rtos",
- "libm",
  "log",
  "static_cell",
+]
+
+[[package]]
+name = "shared-std"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "libm",
+ "log",
 ]
 
 [[package]]

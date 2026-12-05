@@ -1,11 +1,11 @@
 [package]
 edition = "2024"
-name = "shared"
+name = "shared-no-std"
 rust-version = "1.88"
 version = "0.1.0"
 
 [[bin]]
-name = "shared"
+name = "shared-no-std"
 path = "./src/bin/main.rs"
 
 [dependencies]
@@ -35,8 +35,6 @@ critical-section = "1.2.0"
 static_cell = "2.1.1"
 
 cc1101-embassy = "0.1.0"
-libm = "0.2.16"
-bytemuck = "1.25.2"
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]
