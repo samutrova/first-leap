@@ -3,7 +3,7 @@
 [![LicenseMIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE-MIT)
 [![LicenseAPACHE](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE-APACHE)
 
-> A model rocket's flight code and real-time telemetry ground receiver. The ground station receives live flight telemetry from the flight.
+> A model rocket's flight code and real-time telemetry ground receiver. The ground station receives live telemetry from the flight.
 
 ---
 
@@ -11,8 +11,11 @@
 
 ### 🏛️ Project Structure
 
-- `avionics-code`: rocket's flight code
+- `avionics-code`: rocket flight computer code
 - `ground-station`: real-time telemetry ground receiver code
+- `ground-decoder`: receives data from ground station and saves it in a file
+- `shared/shared-std`: shared code for std and no-std binaries
+- `shared/shared-no-std`: shared code for no-std binaries
 
 ### ⚙️ Components
 
