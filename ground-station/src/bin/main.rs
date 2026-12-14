@@ -14,7 +14,6 @@ use esp_hal::clock::CpuClock;
 use esp_hal::timer::timg::TimerGroup;
 use esp_hal::uart::{Config, Uart};
 use firmware::radio::Radio;
-use heapless::format;
 use shared_no_std::radio::RadioInitArguments;
 use shared_std::{DELAY, radio::Packet};
 extern crate alloc;
@@ -44,6 +43,8 @@ async fn main(_spawner: Spawner) -> ! {
     // -- Serial --
     let mut serial = Uart::new(peripherals.UART0, Config::default().with_baudrate(115_200))
         .unwrap()
+        .with_tx(peripherals.GPIO1)
+        .with_rx(peripherals.GPIO2)
         .into_async();
 
     // -- Radio --
@@ -59,30 +60,12 @@ async fn main(_spawner: Spawner) -> ! {
     };
     let mut radio = Radio::init(arguments.reborrow()).await;
 
-    let mut buf = [0_u8; 128];
+    let mut buf = [0_u8; 1024];
 
     loop {
         if let Some(ref mut radio) = radio {
             if let Some(packet) = radio.receive(&mut buf).await {
-                let data_struct = Packet::from_bytes(&packet).unwrap();
-                let data_str = format!(
-                    128;
-                    "{},{},{},{},{},{},{},{},{},{},{},{},{}",
-                    data_struct.inertial_data.acceleration_x_ms2,
-                    data_struct.inertial_data.acceleration_y_ms2,
-                    data_struct.inertial_data.acceleration_z_ms2,
-                    data_struct.inertial_data.angular_velocity_x_deg_per_s,
-                    data_struct.inertial_data.angular_velocity_y_deg_per_s,
-                    data_struct.inertial_data.angular_velocity_z_deg_per_s,
-                    data_struct.inertial_data.g_force_x,
-                    data_struct.inertial_data.g_force_y,
-                    data_struct.inertial_data.g_force_z,
-                    data_struct.barometric_data.altitude_m,
-                    data_struct.barometric_data.pressure_hpa,
-                    data_struct.barometric_data.qfe_hpa,
-                    data_struct.barometric_data.temperature_c
-                )
-                .unwrap();
+                let data_str = Packet::from_bytes(&packet).unwrap().as_str();
                 serial.write_async(data_str.as_bytes()).await.unwrap();
             }
         } else {

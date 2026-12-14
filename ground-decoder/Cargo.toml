@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 serialport = "4.10.1"
+shared-std = { path = "../shared/shared-std" }

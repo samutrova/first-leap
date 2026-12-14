@@ -1,16 +1,54 @@
-use std::time::Duration;
+use io::Write;
+use std::{
+    fs,
+    io::{self, ErrorKind},
+    time::Duration,
+};
 
 use serialport::{SerialPort, SerialPortInfo, SerialPortType::UsbPort};
 
-fn main() {
+const FILE_PATH: &str = "../telemetry.csv";
+
+fn main() -> Result<(), io::Error> {
     let ports = serialport::available_ports().unwrap();
     let port = get_connected_port(ports);
     if let Some(mut port) = port {
-        let mut buf = [0u8; 128];
-        let length = port.read(&mut buf).unwrap();
-        let data = &buf[..length];
-        println!("{}", str::from_utf8(data).unwrap());
+        loop {
+            let mut buf = [0u8; 128];
+
+            let length = match port.read(&mut buf) {
+                Ok(l) => l,
+                Err(e) => {
+                    if e.kind() == ErrorKind::TimedOut {
+                        continue;
+                    }
+
+                    eprintln!(
+                        "There was an error getting the length of the message: {}",
+                        e
+                    );
+                    0
+                }
+            };
+
+            let data = str::from_utf8(&buf[..length]).unwrap();
+            println!("{}", data);
+            write_file(data)?;
+        }
     }
+
+    eprintln!("Error getting port");
+    Ok(())
+}
+
+fn write_file(content: &str) -> Result<(), io::Error> {
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .read(true)
+        .open(FILE_PATH)?;
+    writeln!(file, "{}", content)?;
+    Ok(())
 }
 
 fn get_connected_port(ports: Vec<SerialPortInfo>) -> Option<Box<dyn SerialPort>> {

@@ -1,4 +1,4 @@
-use Hazard3_bmp280::{Bmp280, Bmp280Address, Bmp280Config};
+use Hasard_bmp280::{Bmp280, Bmp280Address, Bmp280Config};
 use embassy_time::Timer;
 use esp_hal::{
     gpio::AnyPin,
