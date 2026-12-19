@@ -5,7 +5,7 @@
     reason = "mem::forget is generally not safe to do with esp_hal types, especially those \
     holding buffers for the duration of a data transfer."
 )]
-// #![warn(clippy::large_stack_frames)]
+#![warn(clippy::large_stack_frames)]
 
 use embassy_executor::Spawner;
 use embassy_time::Timer;
@@ -13,21 +13,22 @@ use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::timer::timg::TimerGroup;
 use esp_hal::uart::{Config, Uart};
-use firmware::radio::Radio;
 use shared_no_std::radio::RadioInitArguments;
-use shared_std::{DELAY, radio::Packet};
+
+use crate::software::radio;
 extern crate alloc;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
 mod firmware;
+mod software;
 
 #[allow(
     clippy::large_stack_frames,
     reason = "it's not unusual to allocate larger buffers etc. in main"
 )]
 #[esp_rtos::main]
-async fn main(_spawner: Spawner) -> ! {
+async fn main(spawner: Spawner) -> ! {
     esp_println::logger::init_logger_from_env();
 
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
@@ -41,48 +42,24 @@ async fn main(_spawner: Spawner) -> ! {
     esp_rtos::start(timg0.timer0, sw_interrupt.software_interrupt0);
 
     // -- Serial --
-    let mut serial = Uart::new(peripherals.UART0, Config::default().with_baudrate(115_200))
+    let serial = Uart::new(peripherals.UART0, Config::default().with_baudrate(115_200))
         .unwrap()
-        .with_tx(peripherals.GPIO1)
-        .with_rx(peripherals.GPIO2)
-        .into_async();
+        .with_tx(peripherals.GPIO1);
 
     // -- Radio --
-    let mut arguments = RadioInitArguments {
-        sclk: peripherals.GPIO32.into(),
-        mosi: peripherals.GPIO25.into(),
-        miso: peripherals.GPIO27.into(),
-        cs: peripherals.GPIO14.into(),
+    let arguments = RadioInitArguments {
+        sclk: peripherals.GPIO0.into(),
+        mosi: peripherals.GPIO16.into(),
+        miso: peripherals.GPIO17.into(),
+        cs: peripherals.GPIO21.into(),
         spi: peripherals.SPI2.into(),
-        gdo0: peripherals.GPIO35.into(),
-        gdo2: peripherals.GPIO33.into(),
+        gdo0: peripherals.GPIO18.into(),
+        gdo2: peripherals.GPIO19.into(),
         dma_channel: peripherals.DMA_SPI2.into(),
     };
-    let mut radio = Radio::init(arguments.reborrow()).await;
-
-    let mut buf = [0_u8; 128];
+    spawner.spawn(radio::radio(arguments, serial).unwrap());
 
     loop {
-        if let Some(ref mut radio) = radio {
-            if let Some(packet) = radio.receive(&mut buf).await {
-                match Packet::from_bytes(&packet) {
-                    Some(mut telemetry) => serial.write_async(telemetry.as_bytes()).await.unwrap(),
-                    None => serial
-                        .write_async(b"Failed to write to serial")
-                        .await
-                        .unwrap(),
-                };
-            }
-        } else {
-            serial
-                .write_async(b"Radio -> Failed to initialize")
-                .await
-                .unwrap();
-
-            drop(radio);
-            radio = Radio::init(arguments.reborrow()).await;
-        }
-
-        Timer::after_millis(DELAY).await;
+        Timer::after_millis(1).await;
     }
 }
