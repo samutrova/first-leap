@@ -1,5 +1,4 @@
-use heapless::{String, format};
-use log::error;
+use bytemuck::PodCastError;
 
 use crate::telemetry::{barometric_data::BarometricData, inertial_data::InertialData};
 
@@ -15,38 +14,20 @@ pub struct Telemetry {
 
 impl Telemetry {
     pub fn as_bytes(&mut self) -> &[u8] {
-        self.barometric_data.round();
+        self.round();
         bytemuck::bytes_of(self)
     }
 
-    pub fn from_bytes(self_as_bytes: &[u8]) -> Option<Self> {
+    pub fn from_bytes(self_as_bytes: &[u8]) -> Result<Self, PodCastError> {
         match bytemuck::try_from_bytes(self_as_bytes) {
-            Ok(r#struct) => Some(*r#struct),
-            Err(e) => {
-                error!("Radio -> Failed to get telemetry data from bytes: {}", e);
-                None
-            }
+            Ok(r#struct) => Ok(*r#struct),
+            Err(e) => Err(e),
         }
     }
 
-    pub fn as_str(&self) -> String<160> {
-        format!(
-            160;
-            "{},{},{},{},{},{},{},{},{},{},{},{},{}",
-            self.inertial_data.acceleration_x_ms2,
-            self.inertial_data.acceleration_y_ms2,
-            self.inertial_data.acceleration_z_ms2,
-            self.inertial_data.angular_velocity_x_deg_per_s,
-            self.inertial_data.angular_velocity_y_deg_per_s,
-            self.inertial_data.angular_velocity_z_deg_per_s,
-            self.inertial_data.g_force_x,
-            self.inertial_data.g_force_y,
-            self.inertial_data.g_force_z,
-            self.barometric_data.altitude_m,
-            self.barometric_data.pressure_hpa,
-            self.barometric_data.qfe_hpa,
-            self.barometric_data.temperature_c
-        )
-        .unwrap()
+    fn round(&mut self) -> Self {
+        self.inertial_data.round();
+        self.barometric_data.round();
+        *self
     }
 }

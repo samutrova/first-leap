@@ -1,4 +1,4 @@
-use cc1101_embassy::{Cc1101, RadioConfig};
+use cc1101_embassy::Cc1101;
 use embedded_hal_bus::spi::ExclusiveDevice;
 use esp_hal::{
     dma::{DmaRxBuf, DmaTxBuf},
@@ -7,10 +7,7 @@ use esp_hal::{
     spi::master::{Config, Spi},
     time::Rate,
 };
-use log::error;
-use shared_no_std::radio::{
-    APPEND_STATUS, BAUD_RATE, CHANNEL, FREQUENCY_HZ, MODULATION, RadioInitArguments, TX_POWER,
-};
+use shared_no_std::radio::{MyRadioConfig, RadioInitArguments};
 use shared_std::radio::Packet;
 
 pub struct Radio<'a>(
@@ -48,29 +45,21 @@ impl<'a> Radio<'a> {
         let cs = Output::new(arguments.cs, Level::High, OutputConfig::default());
         let spi_device = ExclusiveDevice::new_no_delay(spi_bus, cs).unwrap();
 
-        let config = RadioConfig::new()
-            .frequency_hz(FREQUENCY_HZ)
-            .baud_rate(BAUD_RATE)
-            .modulation(MODULATION)
-            .tx_power(TX_POWER)
-            .channel(CHANNEL)
-            .append_status(APPEND_STATUS);
-
         let gdo0 = Input::new(arguments.gdo0, InputConfig::default());
         let gdo2 = Input::new(arguments.gdo2, InputConfig::default());
 
         let radio = Cc1101::new(spi_device, gdo0, gdo2).await;
 
         match radio {
-            Ok(mut radio) => match radio.configure(&config).await {
+            Ok(mut radio) => match radio.configure(&MyRadioConfig::get_config()).await {
                 Ok(_) => Some(Radio(radio)),
                 Err(e) => {
-                    error!("Radio -> {:#?}", e);
+                    log::error!("Radio -> {:#?}", e);
                     None
                 }
             },
             Err(e) => {
-                error!("Radio -> {:#?}", e);
+                log::error!("Radio -> {:#?}", e);
                 None
             }
         }
@@ -84,7 +73,7 @@ impl<'a> Radio<'a> {
                 lqi: packet.lqi,
             }),
             Err(e) => {
-                error!("Radio -> Failed to receive packet: {:#?}", e);
+                log::error!("Radio -> Failed to receive packet: {:#?}", e);
                 None
             }
         }

@@ -5,7 +5,6 @@ use esp_hal::{
     i2c::master::{AnyI2c, Config, I2c},
     time::Rate,
 };
-use log::error;
 
 use crate::BAROMETER_READY;
 
@@ -35,16 +34,18 @@ impl<'a> Barometer<'a> {
         match barometer {
             Ok(barometer) => {
                 unsafe {
+                    log::info!("Barometer initialization...OK");
                     BAROMETER_READY = true;
                 }
                 Some(Barometer(barometer))
             }
             Err(e) => {
                 unsafe {
+                    log::error!("Barometer initialization...ERROR");
                     BAROMETER_READY = false;
                 }
 
-                error!("Barometer -> {:#?}", e);
+                log::error!("Barometer -> {:#?}", e);
                 None
             }
         }
@@ -54,6 +55,7 @@ impl<'a> Barometer<'a> {
         match self.0.read().await {
             Ok(data) => {
                 unsafe {
+                    log::info!("Barometer reading...OK");
                     BAROMETER_READY = true;
                 }
                 Some(BarometerData {
@@ -63,10 +65,11 @@ impl<'a> Barometer<'a> {
             }
             Err(e) => {
                 unsafe {
+                    log::info!("Barometer reading...ERROR");
                     BAROMETER_READY = false;
                 }
 
-                error!("Barometer -> Failed to read data: {:#?}", e);
+                log::error!("Barometer -> Failed to read data: {:#?}", e);
                 None
             }
         }

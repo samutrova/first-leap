@@ -1,12 +1,27 @@
-use cc1101_embassy::{Modulation, TxPower};
+use cc1101_embassy::{Modulation, RadioConfig, TxPower};
 use esp_hal::{dma::AnySpiDmaChannel, gpio::AnyPin, spi::master::AnySpi};
 
-pub const FREQUENCY_HZ: u32 = 433_920_000;
-pub const BAUD_RATE: u32 = 38_400;
-pub const MODULATION: Modulation = Modulation::Gfsk;
-pub const TX_POWER: TxPower = TxPower::Dbm10;
-pub const CHANNEL: u8 = 0;
-pub const APPEND_STATUS: bool = true;
+pub struct MyRadioConfig;
+impl MyRadioConfig {
+    const FREQUENCY_HZ: u32 = 433_920_000;
+    const BAUD_RATE: u32 = 76_800;
+    const MODULATION: Modulation = Modulation::Gfsk;
+    const TX_POWER: TxPower = TxPower::Dbm10;
+    const CHANNEL: u8 = 0;
+    const APPEND_STATUS: bool = true;
+    const CRC_ENABLE: bool = false;
+
+    pub fn get_config() -> RadioConfig {
+        RadioConfig::new()
+            .frequency_hz(Self::FREQUENCY_HZ)
+            .baud_rate(Self::BAUD_RATE)
+            .modulation(Self::MODULATION)
+            .tx_power(Self::TX_POWER)
+            .channel(Self::CHANNEL)
+            .append_status(Self::APPEND_STATUS)
+            .crc_enable(Self::CRC_ENABLE)
+    }
+}
 
 pub struct RadioInitArguments<'a> {
     pub sclk: AnyPin<'a>,

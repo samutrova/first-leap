@@ -1,4 +1,4 @@
-use cc1101_embassy::{Cc1101, RadioConfig};
+use cc1101_embassy::Cc1101;
 use embedded_hal_bus::spi::ExclusiveDevice;
 use esp_hal::{
     dma::{DmaRxBuf, DmaTxBuf},
@@ -7,10 +7,7 @@ use esp_hal::{
     spi::master::{Config, Spi},
     time::Rate,
 };
-use log::error;
-use shared_no_std::radio::{
-    APPEND_STATUS, BAUD_RATE, CHANNEL, FREQUENCY_HZ, MODULATION, RadioInitArguments, TX_POWER,
-};
+use shared_no_std::radio::{MyRadioConfig, RadioInitArguments};
 
 use crate::RADIO_READY;
 
@@ -49,42 +46,37 @@ impl<'a> Radio<'a> {
         let cs = Output::new(arguments.cs, Level::High, OutputConfig::default());
         let spi_device = ExclusiveDevice::new_no_delay(spi_bus, cs).unwrap();
 
-        let config = RadioConfig::new()
-            .frequency_hz(FREQUENCY_HZ)
-            .baud_rate(BAUD_RATE)
-            .modulation(MODULATION)
-            .tx_power(TX_POWER)
-            .channel(CHANNEL)
-            .append_status(APPEND_STATUS);
-
         let gdo0 = Input::new(arguments.gdo0, InputConfig::default());
         let gdo2 = Input::new(arguments.gdo2, InputConfig::default());
 
         let radio = Cc1101::new(spi_device, gdo0, gdo2).await;
 
         match radio {
-            Ok(mut radio) => match radio.configure(&config).await {
+            Ok(mut radio) => match radio.configure(&MyRadioConfig::get_config()).await {
                 Ok(_) => {
                     unsafe {
+                        log::info!("Radio configuration...OK");
                         RADIO_READY = true;
                     }
                     Some(Radio(radio))
                 }
                 Err(e) => {
                     unsafe {
+                        log::info!("Radio configuration...ERROR");
                         RADIO_READY = false;
                     }
 
-                    error!("Radio -> Failed to configure: {:#?}", e);
+                    log::error!("Radio -> Failed to configure: {:#?}", e);
                     None
                 }
             },
             Err(e) => {
                 unsafe {
+                    log::info!("Radio creation...ERROR");
                     RADIO_READY = false;
                 }
 
-                error!("Radio -> {:#?}", e);
+                log::error!("Radio -> {:#?}", e);
                 None
             }
         }
@@ -93,13 +85,15 @@ impl<'a> Radio<'a> {
     pub async fn transmit(&mut self, data: &[u8]) {
         match self.0.transmit(data).await {
             Ok(_) => unsafe {
+                log::info!("Radio transmission...OK");
                 RADIO_READY = true;
             },
             Err(e) => {
                 unsafe {
+                    log::info!("Radio transmission...ERROR");
                     RADIO_READY = false;
                 }
-                error!("Radio -> Failed to transmit data: {:#?}", e)
+                log::error!("Radio -> Failed to transmit data: {:#?}", e)
             }
         }
     }

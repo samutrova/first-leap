@@ -16,7 +16,7 @@ pub async fn imu(mut sda: AnyPin<'static>, mut scl: AnyPin<'static>, mut i2c_bus
 
     loop {
         if let Some(ref mut imu) = imu {
-            if let Some(data) = imu.get_data().await {
+            if let Some(data) = imu.read().await {
                 let data = IMUData {
                     accelerometer_x: data.accelerometer_x,
                     accelerometer_y: data.accelerometer_y,

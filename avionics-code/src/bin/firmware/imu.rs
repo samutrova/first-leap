@@ -7,7 +7,6 @@ use esp_hal::{
     i2c::master::{AnyI2c, Config, I2c},
     time::Rate,
 };
-use log::error;
 
 use crate::IMU_READY;
 
@@ -37,34 +36,38 @@ impl<'a> Imu<'a> {
         let mut imu = Bmi160::new_with_i2c(i2c, SlaveAddr::default());
         if !Self::configure(&mut imu) {
             unsafe {
+                log::error!("IMU configuration...ERROR");
                 IMU_READY = false;
             }
-
             return None;
         }
+        log::info!("IMU configuration...OK");
 
         match imu.status() {
             Ok(status) => {
                 if status.accel_data_ready && status.gyro_data_ready && status.nvm_ready {
                     unsafe {
+                        log::info!("IMU initialization...OK");
                         IMU_READY = true;
                     }
                     Some(Imu(imu))
                 } else {
                     unsafe {
+                        log::error!("IMU initialization...ERROR");
                         IMU_READY = false;
                     }
 
-                    error!("IMU -> Not ready");
+                    log::error!("IMU -> Not ready");
                     None
                 }
             }
             Err(e) => {
                 unsafe {
+                    log::info!("IMU creation...ERROR");
                     IMU_READY = false;
                 }
 
-                error!("IMU -> {:#?}", e);
+                log::error!("IMU -> {:#?}", e);
                 None
             }
         }
@@ -80,7 +83,7 @@ impl<'a> Imu<'a> {
             && imu.set_gyro_range(GyroscopeRange::Scale125).is_ok()
     }
 
-    pub async fn get_data(&mut self) -> Option<IMUData> {
+    pub async fn read(&mut self) -> Option<IMUData> {
         match self
             .0
             .data_scaled(SensorSelector::new().accel().gyro().time())
@@ -92,6 +95,7 @@ impl<'a> Imu<'a> {
                 // let time = data.time.unwrap();
 
                 unsafe {
+                    log::info!("IMU reading...OK");
                     IMU_READY = true;
                 }
 
@@ -107,10 +111,11 @@ impl<'a> Imu<'a> {
             }
             Err(e) => {
                 unsafe {
+                    log::info!("IMU reading...ERROR");
                     IMU_READY = false;
                 }
 
-                error!("IMU -> Failed to read data: {:#?}", e);
+                log::error!("IMU -> Failed to read data: {:#?}", e);
                 None
             }
         }

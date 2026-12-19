@@ -11,6 +11,9 @@ unsafe impl bytemuck::AnyBitPattern for Packet<'static> {}
 
 impl<'a> Packet<'a> {
     pub fn from_bytes(&self) -> Option<Telemetry> {
-        Telemetry::from_bytes(self.data)
+        match Telemetry::from_bytes(self.data) {
+            Ok(telemetry) => Some(telemetry),
+            Err(_) => None,
+        }
     }
 }

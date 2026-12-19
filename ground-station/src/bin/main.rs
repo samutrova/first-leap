@@ -60,13 +60,18 @@ async fn main(_spawner: Spawner) -> ! {
     };
     let mut radio = Radio::init(arguments.reborrow()).await;
 
-    let mut buf = [0_u8; 1024];
+    let mut buf = [0_u8; 128];
 
     loop {
         if let Some(ref mut radio) = radio {
             if let Some(packet) = radio.receive(&mut buf).await {
-                let data_str = Packet::from_bytes(&packet).unwrap().as_str();
-                serial.write_async(data_str.as_bytes()).await.unwrap();
+                match Packet::from_bytes(&packet) {
+                    Some(mut telemetry) => serial.write_async(telemetry.as_bytes()).await.unwrap(),
+                    None => serial
+                        .write_async(b"Failed to write to serial")
+                        .await
+                        .unwrap(),
+                };
             }
         } else {
             serial

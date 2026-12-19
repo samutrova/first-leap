@@ -1450,9 +1450,7 @@ name = "shared-std"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
- "heapless 0.9.4",
  "libm",
- "log",
 ]
 
 [[package]]
